@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { playClickSound } from "./sound";
+import { triggerHaptic } from "./haptics";
 
 interface Ripple {
   id: number;
@@ -27,7 +28,7 @@ export function ClickCounter() {
 
   const heroCardRef = useRef<HTMLDivElement>(null);
 
-  // Trigger milestone confetti
+  // Trigger milestone confetti and celebration
   const triggerMilestone = useCallback((newCount: number) => {
     if (newCount > 0 && (newCount % 100 === 0 || newCount === 50)) {
       try {
@@ -73,19 +74,21 @@ export function ClickCounter() {
       triggerPop();
       addRipple(clientX, clientY);
 
+      const isMilestone = count > 0 && (count + 1) % 100 === 0;
+
       if (isSoundOn) {
-        if (count > 0 && (count + 1) % 100 === 0) {
+        if (isMilestone) {
           playClickSound("milestone");
         } else {
           playClickSound("increase");
         }
       }
 
-      // Haptic feedback on mobile if supported
-      if (typeof window !== "undefined" && "navigator" in window && navigator.vibrate) {
-        try {
-          navigator.vibrate(12);
-        } catch {}
+      // Haptic feedback enabled by default for mobile
+      if (isMilestone) {
+        triggerHaptic("milestone");
+      } else {
+        triggerHaptic("increase");
       }
     },
     [triggerPop, addRipple, isSoundOn, count, triggerMilestone]
@@ -98,23 +101,26 @@ export function ClickCounter() {
       return next;
     });
     triggerPop();
+
     if (isSoundOn) {
       playClickSound("decrease");
     }
-    if (typeof window !== "undefined" && "navigator" in window && navigator.vibrate) {
-      try {
-        navigator.vibrate(8);
-      } catch {}
-    }
+
+    // Haptic feedback enabled by default for mobile
+    triggerHaptic("decrease");
   }, [triggerPop, isSoundOn]);
 
   // Reset logic
   const handleReset = useCallback(() => {
     setCount(0);
     triggerPop();
+
     if (isSoundOn) {
       playClickSound("reset");
     }
+
+    // Distinct double haptic pulse on reset
+    triggerHaptic("reset");
   }, [triggerPop, isSoundOn]);
 
   // Desktop keyboard event listener
