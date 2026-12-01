@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { playClickSound } from "./sound";
 import { triggerHaptic } from "./haptics";
+import { IosHapticOverlay } from "./IosHapticOverlay";
 
 interface Ripple {
   id: number;
@@ -190,15 +191,24 @@ export function ClickCounter() {
           )}
         </button>
 
-        <button
-          onClick={handleReset}
-          id="reset-counter-btn"
-          aria-label="Reset counter"
-          title="Reset counter (R)"
-          className="p-2.5 rounded-2xl liquid-glass-btn cursor-pointer group"
-        >
-          <RotateCcw className="w-4 h-4 text-zinc-900 dark:text-zinc-100 group-hover:-rotate-90 transition-transform duration-300" />
-        </button>
+        <div className="relative group haptic-btn-group">
+          <button
+            onClick={handleReset}
+            id="reset-counter-btn"
+            aria-label="Reset counter"
+            title="Reset counter (R)"
+            className="p-2.5 rounded-2xl liquid-glass-btn cursor-pointer"
+          >
+            <RotateCcw className="w-4 h-4 text-zinc-900 dark:text-zinc-100 group-hover:-rotate-90 transition-transform duration-300" />
+          </button>
+          <IosHapticOverlay
+            onActivate={(e) => {
+              e.stopPropagation();
+              handleReset();
+            }}
+            className="z-10 rounded-2xl"
+          />
+        </div>
       </div>
 
       {/* Main Central Liquid Glass Highlighted Counter Card */}
@@ -212,8 +222,12 @@ export function ClickCounter() {
         onKeyDown={(e) => {
           if (e.key === "Enter") handleIncrement();
         }}
-        className="relative w-full aspect-[4/3] sm:aspect-[16/11] max-h-[380px] rounded-3xl sm:rounded-[36px] liquid-glass-hero flex flex-col items-center justify-center p-6 sm:p-10 cursor-pointer select-none overflow-hidden group focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:focus-visible:ring-zinc-600"
+        className="relative w-full aspect-[4/3] sm:aspect-[16/11] max-h-[380px] rounded-3xl sm:rounded-[36px] liquid-glass-hero flex flex-col items-center justify-center p-6 sm:p-10 cursor-pointer select-none touch-manipulation overflow-hidden group focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:focus-visible:ring-zinc-600"
       >
+        <IosHapticOverlay
+          onActivate={(e) => handleIncrement(e.clientX, e.clientY)}
+          className="z-20 rounded-3xl sm:rounded-[36px]"
+        />
         {/* Dynamic Ripple waves */}
         {ripples.map((ripple) => (
           <span
@@ -260,71 +274,101 @@ export function ClickCounter() {
 
       {/* Mobile Touch Action Dock (Enhanced for mobile tapping) */}
       <div className="grid grid-cols-3 gap-3 w-full mt-5 sm:hidden">
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            handleDecrement();
-          }}
-          id="mobile-decrement-btn"
-          aria-label="Decrease count"
-          className="flex flex-col items-center justify-center py-4 rounded-2xl liquid-glass-btn active:scale-95 transition-all text-zinc-900 dark:text-zinc-100"
-        >
-          <Minus className="w-6 h-6 mb-1" />
-          <span className="text-xs font-bold tracking-wide">Decrease</span>
-        </button>
+        <div className="relative group haptic-btn-group">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDecrement();
+            }}
+            id="mobile-decrement-btn"
+            aria-label="Decrease count"
+            className="w-full flex flex-col items-center justify-center py-4 rounded-2xl liquid-glass-btn active:scale-95 group-active:scale-95 transition-all text-zinc-900 dark:text-zinc-100"
+          >
+            <Minus className="w-6 h-6 mb-1" />
+            <span className="text-xs font-bold tracking-wide">Decrease</span>
+          </button>
+          <IosHapticOverlay
+            onActivate={() => handleDecrement()}
+            className="z-10 rounded-2xl"
+          />
+        </div>
 
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            handleIncrement();
-          }}
-          id="mobile-increment-btn"
-          aria-label="Increase count"
-          className="col-span-1 flex flex-col items-center justify-center py-4 rounded-2xl liquid-glass-btn bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 active:scale-95 transition-all font-bold shadow-md"
-        >
-          <Plus className="w-7 h-7 mb-1" />
-          <span className="text-xs font-bold tracking-wide">Increase</span>
-        </button>
+        <div className="relative group haptic-btn-group col-span-1">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleIncrement();
+            }}
+            id="mobile-increment-btn"
+            aria-label="Increase count"
+            className="w-full flex flex-col items-center justify-center py-4 rounded-2xl liquid-glass-btn bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 active:scale-95 group-active:scale-95 transition-all font-bold shadow-md"
+          >
+            <Plus className="w-7 h-7 mb-1" />
+            <span className="text-xs font-bold tracking-wide">Increase</span>
+          </button>
+          <IosHapticOverlay
+            onActivate={() => handleIncrement()}
+            className="z-10 rounded-2xl"
+          />
+        </div>
 
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            handleReset();
-          }}
-          id="mobile-reset-btn"
-          aria-label="Reset counter"
-          className="flex flex-col items-center justify-center py-4 rounded-2xl liquid-glass-btn active:scale-95 transition-all text-zinc-900 dark:text-zinc-100"
-        >
-          <RotateCcw className="w-6 h-6 mb-1" />
-          <span className="text-xs font-bold tracking-wide">Reset</span>
-        </button>
+        <div className="relative group haptic-btn-group">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleReset();
+            }}
+            id="mobile-reset-btn"
+            aria-label="Reset counter"
+            className="w-full flex flex-col items-center justify-center py-4 rounded-2xl liquid-glass-btn active:scale-95 group-active:scale-95 transition-all text-zinc-900 dark:text-zinc-100"
+          >
+            <RotateCcw className="w-6 h-6 mb-1" />
+            <span className="text-xs font-bold tracking-wide">Reset</span>
+          </button>
+          <IosHapticOverlay
+            onActivate={() => handleReset()}
+            className="z-10 rounded-2xl"
+          />
+        </div>
       </div>
 
       {/* Desktop Quick Interactive Actions */}
       <div className="hidden sm:flex items-center justify-center gap-4 w-full mt-6">
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            handleDecrement();
-          }}
-          id="desktop-decrement-btn"
-          className="flex items-center gap-2 px-5 py-2.5 rounded-2xl liquid-glass-btn text-xs font-bold cursor-pointer text-zinc-900 dark:text-zinc-100"
-        >
-          <Minus className="w-4 h-4" />
-          <span>Decrease</span>
-        </button>
+        <div className="relative group haptic-btn-group">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDecrement();
+            }}
+            id="desktop-decrement-btn"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-2xl liquid-glass-btn text-xs font-bold cursor-pointer text-zinc-900 dark:text-zinc-100"
+          >
+            <Minus className="w-4 h-4" />
+            <span>Decrease</span>
+          </button>
+          <IosHapticOverlay
+            onActivate={() => handleDecrement()}
+            className="z-10 rounded-2xl"
+          />
+        </div>
 
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            handleIncrement();
-          }}
-          id="desktop-increment-btn"
-          className="flex items-center gap-2 px-6 py-2.5 rounded-2xl liquid-glass-btn bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 font-bold text-xs cursor-pointer shadow-md hover:scale-105"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Increase</span>
-        </button>
+        <div className="relative group haptic-btn-group">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              handleIncrement();
+            }}
+            id="desktop-increment-btn"
+            className="flex items-center gap-2 px-6 py-2.5 rounded-2xl liquid-glass-btn bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 font-bold text-xs cursor-pointer shadow-md hover:scale-105 group-hover:scale-105"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Increase</span>
+          </button>
+          <IosHapticOverlay
+            onActivate={() => handleIncrement()}
+            className="z-10 rounded-2xl"
+          />
+        </div>
       </div>
 
       {/* Desktop Keyboard Shortcuts Guide with Active Key States */}

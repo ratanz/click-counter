@@ -140,14 +140,16 @@ body {
   color: var(--text-primary);
 }
 
-.liquid-glass-btn:hover {
+.liquid-glass-btn:hover,
+.haptic-btn-group:hover .liquid-glass-btn {
   background: var(--glass-bg-hover);
   border-color: var(--glass-border);
   transform: translateY(-2px);
   box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.12), var(--glass-inner-glow);
 }
 
-.liquid-glass-btn:active {
+.liquid-glass-btn:active,
+.haptic-btn-group:active .liquid-glass-btn {
   background: var(--glass-bg-active);
   transform: translateY(1px) scale(0.97);
 }
