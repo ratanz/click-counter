@@ -12,7 +12,9 @@ import {
 } from "lucide-react";
 import {
   playClickSound,
+  playHoldTickSound,
   startResetHoldSound,
+  unlockAudioContext,
   type ResetHoldSoundHandle,
 } from "./sound";
 import { triggerHaptic, triggerHoldTickHaptic } from "./haptics";
@@ -200,7 +202,7 @@ export function ClickCounter() {
 
       holdActiveRef.current = true;
       holdStartTimeRef.current = performance.now();
-      holdTickIndexRef.current = 0;
+      holdTickIndexRef.current = 1;
 
       if (holdHintTimeoutRef.current !== null) {
         window.clearTimeout(holdHintTimeoutRef.current);
@@ -210,8 +212,12 @@ export function ClickCounter() {
       setHoldSource(source);
       setHoldProgress(0);
 
+      // Fire initial tick synchronously within the user gesture for immediate mobile response
+      triggerHoldTickHaptic(0);
+
       if (isSoundOn) {
         holdSoundRef.current = startResetHoldSound(RESET_HOLD_DURATION_MS);
+        playHoldTickSound(0);
       }
 
       const tick = (now: number) => {
@@ -226,6 +232,9 @@ export function ClickCounter() {
           progress >= HOLD_TICK_PROGRESS_THRESHOLDS[holdTickIndexRef.current]
         ) {
           triggerHoldTickHaptic(progress);
+          if (isSoundOn) {
+            playHoldTickSound(progress);
+          }
           holdTickIndexRef.current += 1;
         }
 
@@ -241,6 +250,40 @@ export function ClickCounter() {
     },
     [completeResetHold, isSoundOn]
   );
+
+  // Pre-unlock Web Audio on first user touch/click (critical for iOS Safari)
+  useEffect(() => {
+    const handleFirstUnlock = () => {
+      if (isSoundOn) {
+        unlockAudioContext();
+      }
+    };
+
+    window.addEventListener("touchstart", handleFirstUnlock, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("touchend", handleFirstUnlock, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("click", handleFirstUnlock, {
+      capture: true,
+      passive: true,
+    });
+
+    return () => {
+      window.removeEventListener("touchstart", handleFirstUnlock, {
+        capture: true,
+      });
+      window.removeEventListener("touchend", handleFirstUnlock, {
+        capture: true,
+      });
+      window.removeEventListener("click", handleFirstUnlock, {
+        capture: true,
+      });
+    };
+  }, [isSoundOn]);
 
   // Cancel active hold cleanly if pointer releases outside or window loses focus
   useEffect(() => {
@@ -376,9 +419,13 @@ export function ClickCounter() {
 
         <div
           className="relative group haptic-btn-group touch-none select-none [-webkit-touch-callout:none]"
+          onTouchStart={() => {
+            if (isSoundOn) unlockAudioContext();
+          }}
           onPointerDown={(e) => {
             if (e.button !== 0) return;
             e.stopPropagation();
+            if (isSoundOn) unlockAudioContext();
             startResetHold("top");
           }}
           onPointerUp={(e) => {
@@ -465,7 +512,6 @@ export function ClickCounter() {
               }
             />
           </button>
-          <IosHapticOverlay className="z-10 rounded-2xl touch-none" />
         </div>
       </div>
 
@@ -629,9 +675,13 @@ export function ClickCounter() {
 
         <div
           className="relative group haptic-btn-group touch-none select-none [-webkit-touch-callout:none]"
+          onTouchStart={() => {
+            if (isSoundOn) unlockAudioContext();
+          }}
           onPointerDown={(e) => {
             if (e.button !== 0) return;
             e.stopPropagation();
+            if (isSoundOn) unlockAudioContext();
             startResetHold("mobile");
           }}
           onPointerUp={(e) => {
@@ -725,7 +775,6 @@ export function ClickCounter() {
                     : "Reset"}
             </span>
           </button>
-          <IosHapticOverlay className="z-10 rounded-2xl touch-none" />
         </div>
       </div>
 
