@@ -304,6 +304,114 @@ body {
   animation-name: reset-complete-flash-dark;
 }
 
+/* Tension tremor on counter number during hold-to-reset */
+@keyframes hold-tremor {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-1.5px, 1px, 0);
+  }
+  40% {
+    transform: translate3d(1.5px, -1px, 0);
+  }
+  60% {
+    transform: translate3d(-1px, -1.5px, 0);
+  }
+  80% {
+    transform: translate3d(1.5px, 1px, 0);
+  }
+}
+
+.animate-hold-tremor {
+  animation: hold-tremor 0.12s linear infinite;
+}
+
+/* Dramatic implosion-to-bloom animation for the counter value on reset */
+@keyframes value-reset-bloom {
+  0% {
+    transform: scale(0.42);
+    opacity: 0.15;
+    filter: blur(10px);
+  }
+  42% {
+    transform: scale(1.22);
+    opacity: 1;
+    filter: blur(0px);
+  }
+  72% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+    filter: blur(0px);
+  }
+}
+
+.animate-value-reset {
+  animation: value-reset-bloom 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Hero card recoil and glow pulse on reset completion */
+@keyframes hero-reset-recoil {
+  0% {
+    transform: scale(0.965);
+  }
+  35% {
+    transform: scale(1.022);
+  }
+  70% {
+    transform: scale(0.994);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-hero-reset-recoil {
+  animation: hero-reset-recoil 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Expanding monochrome shockwave rings from card center */
+@keyframes reset-shockwave {
+  0% {
+    transform: translate(-50%, -50%) scale(0.15);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3.4);
+    opacity: 0;
+  }
+}
+
+.animate-reset-shockwave {
+  animation: reset-shockwave 0.65s cubic-bezier(0.1, 0.8, 0.25, 1) forwards;
+}
+
+.animate-reset-shockwave-delayed {
+  animation: reset-shockwave 0.68s cubic-bezier(0.1, 0.8, 0.25, 1) 0.09s forwards;
+}
+
+/* Specular light sweep across hero card on reset */
+@keyframes reset-glint-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-22deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(220%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.animate-reset-glint-sweep {
+  animation: reset-glint-sweep 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

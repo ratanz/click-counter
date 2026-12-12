@@ -122,14 +122,13 @@ export function ClickCounter() {
   // Reset logic (executed only after completing the 3-second hold)
   const handleReset = useCallback(() => {
     updatePersistedCount(0);
-    triggerPop();
 
     if (isSoundOn) {
       playClickSound("reset");
     }
 
     triggerHaptic("reset");
-  }, [triggerPop, isSoundOn]);
+  }, [isSoundOn]);
 
   const stopHoldLoop = useCallback(() => {
     if (holdRafRef.current !== null) {
@@ -190,7 +189,7 @@ export function ClickCounter() {
     resetFlashTimeoutRef.current = window.setTimeout(() => {
       setIsResetFlashing(false);
       resetFlashTimeoutRef.current = null;
-    }, 550);
+    }, 700);
 
     handleReset();
   }, [handleReset, stopHoldLoop]);
@@ -330,6 +329,7 @@ export function ClickCounter() {
     };
   }, [handleIncrement, handleDecrement, startResetHold, cancelResetHold]);
 
+  const isHoldingAny = holdSource !== null;
   const isTopOrKeyHolding = holdSource === "top" || holdSource === "key";
   const isMobileHolding = holdSource === "mobile";
   const remainingSeconds = Math.max(
@@ -350,9 +350,7 @@ export function ClickCounter() {
             {holdSource !== null ? (
               <>
                 <span className="w-1.5 h-1.5 rounded-full bg-zinc-950 dark:bg-white animate-pulse" />
-                <span className="tabular-nums">
-                  Hold to reset · {remainingSeconds}s
-                </span>
+                <span>Hold to reset</span>
               </>
             ) : isResetFlashing ? (
               <span>Counter reset</span>
@@ -482,12 +480,47 @@ export function ClickCounter() {
         onKeyDown={(e) => {
           if (e.key === "Enter") handleIncrement();
         }}
-        className="relative w-full aspect-[4/3] sm:aspect-[16/11] max-h-[380px] rounded-3xl sm:rounded-[36px] liquid-glass-hero flex flex-col items-center justify-center p-6 sm:p-10 cursor-pointer select-none touch-manipulation overflow-hidden group focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:focus-visible:ring-zinc-600"
+        style={
+          isHoldingAny
+            ? { transform: `scale(${1 - holdProgress * 0.025})` }
+            : undefined
+        }
+        className={`relative w-full aspect-[4/3] sm:aspect-[16/11] max-h-[380px] rounded-3xl sm:rounded-[36px] liquid-glass-hero flex flex-col items-center justify-center p-6 sm:p-10 cursor-pointer select-none touch-manipulation overflow-hidden group focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 dark:focus-visible:ring-zinc-600 ${
+          isResetFlashing ? "animate-hero-reset-recoil" : ""
+        }`}
       >
         <IosHapticOverlay
           onActivate={(e) => handleIncrement(e.clientX, e.clientY)}
           className="z-20 rounded-3xl sm:rounded-[36px]"
         />
+
+        {/* Hold-to-reset charging vignette */}
+        {isHoldingAny && (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none bg-radial from-transparent via-zinc-950/5 to-zinc-950/20 dark:via-white/5 dark:to-white/15"
+            style={{ opacity: 0.25 + holdProgress * 0.75 }}
+          />
+        )}
+
+        {/* Dramatic shockwave rings & specular sweep on reset completion */}
+        {isResetFlashing && (
+          <>
+            <span
+              aria-hidden="true"
+              className="absolute left-1/2 top-1/2 w-36 h-36 rounded-full border-2 border-zinc-950/45 dark:border-white/55 pointer-events-none animate-reset-shockwave"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute left-1/2 top-1/2 w-36 h-36 rounded-full border border-zinc-950/25 dark:border-white/35 bg-zinc-950/10 dark:bg-white/15 pointer-events-none animate-reset-shockwave-delayed"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/70 dark:via-white/25 to-transparent pointer-events-none animate-reset-glint-sweep"
+            />
+          </>
+        )}
+
         {/* Dynamic Ripple waves */}
         {ripples.map((ripple) => (
           <span
@@ -510,16 +543,38 @@ export function ClickCounter() {
         <div className="flex items-center gap-2 mb-3 sm:mb-4 px-3.5 py-1.5 rounded-full liquid-glass-pill z-10 border border-black/5 dark:border-white/10">
           <Sparkles className="w-3.5 h-3.5 text-zinc-800 dark:text-zinc-200" />
           <span className="text-[11px] sm:text-xs font-bold tracking-widest uppercase text-zinc-800 dark:text-zinc-200">
-            Times Clicked
+            {isHoldingAny ? `Resetting · ${remainingSeconds}s` : "Times Clicked"}
           </span>
         </div>
 
         {/* Large Highlighted Counter Display */}
-        <div className="relative flex items-center justify-center z-10 my-1 sm:my-2">
+        <div
+          className={`relative flex items-center justify-center z-10 my-1 sm:my-2 ${
+            isHoldingAny && holdProgress > 0.35 ? "animate-hold-tremor" : ""
+          }`}
+        >
           <span
             id="click-count-display"
-            className={`text-7xl sm:text-8xl md:text-9xl font-extrabold tracking-tight tabular-nums transition-transform duration-100 text-zinc-950 dark:text-white drop-shadow-sm ${
-              isPopAnimating ? "animate-number-pop" : ""
+            style={
+              isHoldingAny
+                ? {
+                    transform: `scale(${1 - holdProgress * 0.16})`,
+                    opacity: 1 - holdProgress * 0.35,
+                    filter:
+                      holdProgress > 0.3
+                        ? `blur(${(((holdProgress - 0.3) / 0.7) * 2.5).toFixed(2)}px)`
+                        : undefined,
+                  }
+                : undefined
+            }
+            className={`text-7xl sm:text-8xl md:text-9xl font-extrabold tracking-tight tabular-nums text-zinc-950 dark:text-white drop-shadow-sm ${
+              isHoldingAny
+                ? ""
+                : isResetFlashing
+                  ? "animate-value-reset"
+                  : isPopAnimating
+                    ? "animate-number-pop transition-transform duration-100"
+                    : "transition-transform duration-100"
             }`}
           >
             {count.toLocaleString()}
@@ -660,9 +715,9 @@ export function ClickCounter() {
                   : undefined
               }
             />
-            <span className="relative z-10 text-xs font-bold tracking-wide tabular-nums">
+            <span className="relative z-10 text-xs font-bold tracking-wide">
               {isMobileHolding
-                ? `Hold ${remainingSeconds}s`
+                ? "Holding…"
                 : isResetFlashing
                   ? "Reset!"
                   : showHoldHint
