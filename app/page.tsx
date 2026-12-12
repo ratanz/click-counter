@@ -52,7 +52,7 @@ export default function Home() {
       {/* Minimal Monochrome Footer */}
       <footer className="w-full max-w-4xl flex items-center justify-center text-xs py-2 z-20">
         <div className="text-[11px] text-center text-zinc-500 dark:text-zinc-400 font-mono font-medium">
-          Space / ▲ to add • ▼ to subtract • R to reset
+          Space / ▲ to add • ▼ to subtract • Hold R (3s) to reset
         </div>
       </footer>
     </div>

@@ -20,7 +20,7 @@ export function useIsIOSSwitchHaptics(): boolean {
 }
 
 interface IosHapticOverlayProps {
-  onActivate: (e: React.MouseEvent<HTMLElement>) => void;
+  onActivate?: (e: React.MouseEvent<HTMLElement>) => void;
   className?: string;
 }
 
@@ -65,7 +65,7 @@ export function IosHapticOverlay({
       }
 
       notifyDirectSwitchHaptic();
-      onActivate(e);
+      onActivate?.(e);
     },
     [onActivate]
   );
@@ -79,14 +79,15 @@ export function IosHapticOverlay({
       ref={labelRef}
       aria-hidden="true"
       onClick={handleClick}
-      className={`absolute inset-0 w-full h-full opacity-0 cursor-pointer select-none overflow-hidden touch-manipulation [-webkit-tap-highlight-color:transparent] ${className}`}
+      onContextMenu={(e) => e.preventDefault()}
+      className={`absolute inset-0 w-full h-full opacity-0 cursor-pointer select-none overflow-hidden touch-manipulation [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] ${className}`}
     >
       <input
         ref={setSwitchRef}
         type="checkbox"
         aria-hidden="true"
         tabIndex={-1}
-        className="absolute inset-0 w-full h-full opacity-0 m-0 cursor-pointer touch-manipulation [-webkit-tap-highlight-color:transparent]"
+        className="absolute inset-0 w-full h-full opacity-0 m-0 cursor-pointer touch-manipulation [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none]"
       />
     </label>
   );

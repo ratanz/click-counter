@@ -174,6 +174,33 @@ function triggerIOSSwitchPattern(type: HapticType): void {
   }
 }
 
+/**
+ * Fires an escalating tactile tick during a hold gesture (e.g. 3-second hold-to-reset).
+ * Progress should be in [0, 1].
+ */
+export function triggerHoldTickHaptic(progress: number): void {
+  if (typeof window === "undefined" || !("navigator" in window)) {
+    return;
+  }
+
+  const clamped = Math.max(0, Math.min(1, progress));
+
+  try {
+    if ("vibrate" in navigator && typeof navigator.vibrate === "function") {
+      // Escalate pulse duration from subtle 8ms to firm 24ms as hold nears completion
+      const durationMs = Math.round(8 + clamped * 16);
+      navigator.vibrate(durationMs);
+      return;
+    }
+
+    if (isIOSDevice()) {
+      fireProgrammaticSwitch();
+    }
+  } catch {
+    // Graceful fallback if vibration is unavailable
+  }
+}
+
 export function triggerHaptic(type: HapticType = "increase"): void {
   if (typeof window === "undefined" || !("navigator" in window)) {
     return;
@@ -191,8 +218,8 @@ export function triggerHaptic(type: HapticType = "increase"): void {
           navigator.vibrate(10);
           break;
         case "reset":
-          // Distinct double-tap pattern for reset
-          navigator.vibrate([25, 35, 25]);
+          // Distinct celebratory double-tap burst for completed hold-to-reset
+          navigator.vibrate([35, 40, 70]);
           break;
         case "milestone":
           // Rhythmic celebration burst
